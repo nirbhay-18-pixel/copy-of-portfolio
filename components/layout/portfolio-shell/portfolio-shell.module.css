@@ -1,0 +1,23 @@
+.shell {
+  position: relative;
+  overflow-x: clip;
+}
+
+.main {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.main:focus {
+  outline: none;
+}
+
+.main section:focus {
+  outline: none;
+}
+
+:global(html[data-climb="yes"]) .shell,
+:global(html[data-climb="yes"]) .main {
+  display: flex;
+  flex-direction: column-reverse;
+}

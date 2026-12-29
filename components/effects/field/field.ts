@@ -1,0 +1,124 @@
+import { clamp } from '@/utils/math'
+import type { FieldSize, SwimmerSpot } from './messages'
+import { Finger } from './stroke'
+import type { Wireframe } from './wireframe'
+
+const RESTLESS_MS = 3600
+const LONGEST_STEP_MS = 50
+const LONGEST_CLOCK_STEP_MS = 100
+const MOST_SCROLL = 90
+
+export interface FieldOptions {
+  canForce: boolean
+  small: boolean
+  seed: number
+}
+
+export interface Frame {
+  now: number
+  elapsedMs: number
+  stepMs: number
+  isCalm: boolean
+}
+
+export abstract class Field {
+  abstract readonly name: string
+  protected readonly finger = new Finger()
+  protected readonly wireframe: Wireframe
+  protected size: FieldSize = { width: 1, height: 1, ratio: 1, bar: 0 }
+  protected leaving = 0
+  protected clock = 0
+  protected touchedAt = Number.NEGATIVE_INFINITY
+  private state: 'asleep' | 'awake' | 'lost' = 'asleep'
+  private scrolled = 0
+  private frame = 0
+  private last = 0
+
+  constructor(wireframe: Wireframe) {
+    this.wireframe = wireframe
+  }
+
+  protected abstract fit(before: FieldSize): void
+  protected abstract isTooSoon(frame: Frame): boolean
+  protected abstract draw(frame: Frame): void
+  protected abstract paint(): void
+
+  resize(size: FieldSize) {
+    const before = this.size
+    this.size = size
+    this.wireframe.resize(size.width, size.height)
+    this.fit(before)
+    this.paint()
+  }
+
+  trace(places: readonly number[]) {
+    this.finger.trace(places, performance.now())
+    this.touch()
+  }
+
+  drop(_x: number, _y: number) {
+    this.touch()
+  }
+
+  leave() {
+    this.finger.lift()
+  }
+
+  scroll(by: number) {
+    this.scrolled += by
+    this.touch()
+  }
+
+  setSwimmers(swimmers: readonly SwimmerSpot[]) {
+    if (swimmers.length > 0) this.touch()
+  }
+
+  setMood(leaving: number, isVisible: boolean) {
+    this.leaving = leaving
+    if (isVisible) this.wakeUp()
+    else this.fallAsleep()
+  }
+
+  protected touch() {
+    this.touchedAt = performance.now()
+  }
+
+  protected takeScroll() {
+    const scrolled = clamp(-MOST_SCROLL, this.scrolled, MOST_SCROLL)
+    this.scrolled = 0
+    return scrolled
+  }
+
+  protected giveUp() {
+    this.fallAsleep()
+    this.state = 'lost'
+  }
+
+  private wakeUp() {
+    if (this.state !== 'asleep') return
+    this.state = 'awake'
+    this.last = performance.now()
+    this.frame = requestAnimationFrame(this.tick)
+  }
+
+  private fallAsleep() {
+    if (this.state !== 'awake') return
+    this.state = 'asleep'
+    cancelAnimationFrame(this.frame)
+  }
+
+  private tick = (now: number) => {
+    this.frame = requestAnimationFrame(this.tick)
+    const elapsedMs = now - this.last
+    const frame = {
+      now,
+      elapsedMs,
+      stepMs: Math.min(elapsedMs, LONGEST_STEP_MS),
+      isCalm: now - this.touchedAt > RESTLESS_MS,
+    }
+    if (this.isTooSoon(frame)) return
+    this.last = now
+    this.clock += Math.min(elapsedMs, LONGEST_CLOCK_STEP_MS) / 1000
+    this.draw(frame)
+  }
+}

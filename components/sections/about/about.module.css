@@ -1,0 +1,98 @@
+.about {
+  width: var(--page-width);
+  margin-inline: auto;
+  display: grid;
+  gap: 56px;
+  padding-block: clamp(96px, 13vw, 220px) clamp(40px, 5vw, 80px);
+}
+
+.paragraphs {
+  display: grid;
+  gap: 20px;
+  max-width: 34em;
+  margin-top: clamp(28px, 3vw, 44px);
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.photo {
+  max-width: 480px;
+}
+
+.photoFrame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+}
+
+.photoFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo figcaption {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  align-content: end;
+  gap: 24px;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.facts dt {
+  color: var(--color-secondary);
+  font-weight: 500;
+}
+
+@media (width >= 1000px) {
+  .about {
+    grid-template-columns: 7fr 4fr;
+    gap: 80px;
+  }
+
+  .photo {
+    grid-row: span 2;
+    grid-column: 2;
+  }
+
+  .facts {
+    grid-row: 2;
+    grid-column: 1;
+    max-width: 34em;
+  }
+
+  :global(html[data-climb="yes"]) .about {
+    align-content: center;
+    gap: clamp(28px, 5svh, 56px) 80px;
+    min-height: calc(100svh - var(--bar-height));
+    padding-block: 40px;
+  }
+
+  :global(html[data-climb="yes"]) .about h2 {
+    position: static;
+    padding-block: 0;
+  }
+
+  :global(html[data-climb="yes"]) .about h2::after {
+    content: none;
+  }
+
+  :global(html[data-climb="yes"]) .facts {
+    grid-template-columns: 1fr 1fr;
+    max-width: none;
+  }
+
+  :global(html[data-climb="yes"]) .photoFrame {
+    max-height: 64svh;
+  }
+}

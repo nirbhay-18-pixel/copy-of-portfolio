@@ -1,0 +1,274 @@
+.scene {
+  position: relative;
+}
+
+.name {
+  font-family: var(--next-font-display);
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 0.8;
+}
+
+.text {
+  display: grid;
+  gap: 28px;
+  width: var(--page-width);
+  margin-inline: auto;
+}
+
+.summary {
+  max-width: 17em;
+  font-size: clamp(24px, 2.7vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+
+.summary strong {
+  color: var(--color-contrast);
+  font-weight: 500;
+}
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-width: 32em;
+  color: var(--color-soft);
+  font-size: clamp(17px, 1.25vw, 20px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.details strong {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.wide {
+  width: min(100vw, 1600px);
+  margin-inline: auto;
+  border-radius: 0;
+}
+
+.tower {
+  padding-top: clamp(96px, 13vw, 220px);
+}
+
+.tower .name {
+  width: var(--page-width);
+  margin: 0 auto clamp(32px, 5vw, 80px);
+  font-size: clamp(120px, 34vw, 640px);
+  text-indent: -0.04em;
+}
+
+.track {
+  margin-top: clamp(56px, 7vw, 120px);
+}
+
+.stage {
+  position: relative;
+}
+
+.tower .growing {
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+}
+
+.rizzcode {
+  z-index: 1;
+  overflow: clip;
+  padding-block: clamp(72px, 9vw, 150px) clamp(72px, 9vw, 150px);
+  background: var(--color-paper);
+  color: var(--color-primary);
+}
+
+.rizzcode .name {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(84px, 24.6vw, 480px);
+}
+
+.rizzcode .wide {
+  width: min(var(--page-width), 1360px);
+  margin-top: clamp(28px, 3.6vw, 64px);
+  border-radius: clamp(10px, 1.4vw, 22px);
+}
+
+.rizzcode .text {
+  margin-top: clamp(40px, 5vw, 84px);
+}
+
+.rizzcode .details {
+  color: #3a3329;
+}
+
+.rizzcode .details strong {
+  color: var(--color-primary);
+}
+
+.algorithm {
+  z-index: 1;
+  padding-block: clamp(96px, 13vw, 220px) clamp(72px, 9vw, 150px);
+  background: var(--color-primary);
+}
+
+.rizzcode :focus-visible {
+  outline-color: var(--color-primary);
+}
+
+.algorithm .name {
+  position: relative;
+  width: var(--page-width);
+  margin-inline: auto;
+  font-size: clamp(44px, max(12vw, min(14.2vw, 58px)), 236px);
+  line-height: 0.86;
+  text-wrap: balance;
+}
+
+.algorithm .wide {
+  margin-top: clamp(96px, 14vw, 240px);
+}
+
+.algorithm .text {
+  margin-top: clamp(40px, 5vw, 84px);
+}
+
+@media (width >= 900px) {
+  .text {
+    grid-template-columns: 7fr 5fr;
+    gap: 64px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @media (width >= 900px) {
+      .track {
+        height: 230svh;
+        margin-top: 0;
+        view-timeline: --tower block;
+      }
+
+      .stage {
+        position: sticky;
+        top: var(--bar-height);
+        display: grid;
+        place-items: center;
+        overflow: clip;
+        height: calc(100svh - var(--bar-height));
+      }
+
+      .growing {
+        width: min(100%, calc((100svh - var(--bar-height)) * 16 / 9));
+        animation: grow linear both;
+        animation-timeline: --tower;
+        animation-range: contain 0% contain 78%;
+      }
+    }
+
+    .rizzcode {
+      view-timeline: --rizz block;
+    }
+
+    .rizzcode .name span {
+      animation: slide-together cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-timeline: --rizz;
+      animation-range: entry 0% entry 95%;
+    }
+
+    .rizzcode .name span:first-child {
+      --from: -46vw;
+    }
+
+    .rizzcode .name span:last-child {
+      --from: 46vw;
+    }
+  }
+}
+
+:global(html[data-climb="yes"]) .scene {
+  --ground: var(--color-primary);
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+:global(html[data-climb="yes"]) .rizzcode {
+  --ground: var(--color-paper);
+}
+
+:global(html[data-climb="yes"]) .scene .name {
+  position: sticky;
+  top: calc(var(--bar-height) - 1px);
+  z-index: 2;
+  order: 1;
+  padding-block: 28px 20px;
+  margin-bottom: 0;
+  background: var(--ground);
+}
+
+:global(html[data-climb="yes"]) .scene > .text {
+  padding-top: clamp(28px, 3.4vw, 56px);
+  margin-top: 0;
+}
+
+:global(html[data-climb="yes"]) .scene > .wide {
+  margin-block: 0 clamp(40px, 5vw, 84px);
+}
+
+:global(html[data-climb="yes"]) .tower {
+  padding-block: clamp(40px, 5vw, 80px) clamp(64px, 7vw, 110px);
+}
+
+:global(html[data-climb="yes"]) .tower .name {
+  font-size: clamp(120px, min(34vw, 56svh), 640px);
+}
+
+:global(html[data-climb="yes"]) .algorithm .name {
+  padding-bottom: 0.2em;
+}
+
+:global(html[data-climb="yes"]) .algorithm {
+  padding-block: clamp(56px, 7vw, 110px) clamp(72px, 9vw, 150px);
+}
+
+:global(html[data-climb="yes"]) .algorithm > .wide {
+  margin-bottom: clamp(72px, 9vw, 150px);
+}
+
+:global(html[data-climb="yes"]) .scene > :not(.name, .text) {
+  order: 2;
+}
+
+@supports (animation-timeline: view()) {
+  @media (width >= 900px) {
+    :global(html[data-climb="yes"]) .growing {
+      animation-direction: reverse;
+      animation-range: contain 22% contain 100%;
+    }
+  }
+
+  :global(html[data-climb="yes"]) .rizzcode .name span {
+    animation-direction: reverse;
+    animation-range: exit 5% exit 100%;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0.44);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-together {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: none;
+  }
+}

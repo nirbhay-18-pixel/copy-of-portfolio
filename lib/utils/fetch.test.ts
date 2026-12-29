@@ -1,0 +1,156 @@
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
+import { fetchJSON, fetchWithTimeout } from './fetch'
+
+let server: ReturnType<typeof Bun.serve>
+let baseURL: string
+
+beforeAll(() => {
+  server = Bun.serve({
+    port: 0,
+    fetch(req) {
+      const url = new URL(req.url)
+
+      if (url.pathname === '/json') {
+        return new Response(JSON.stringify({ message: 'hello', count: 42 }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      if (url.pathname === '/text') {
+        return new Response('plain text', {
+          headers: { 'Content-Type': 'text/plain' },
+        })
+      }
+
+      if (url.pathname === '/slow') {
+        return new Promise((resolve) =>
+          setTimeout(
+            () =>
+              resolve(
+                new Response(JSON.stringify({ delayed: true }), {
+                  headers: { 'Content-Type': 'application/json' },
+                })
+              ),
+            2000
+          )
+        )
+      }
+
+      if (url.pathname === '/error-500') {
+        return new Response('Internal Server Error', {
+          status: 500,
+          statusText: 'Internal Server Error',
+        })
+      }
+
+      if (url.pathname === '/error-404') {
+        return new Response('Not Found', {
+          status: 404,
+          statusText: 'Not Found',
+        })
+      }
+
+      if (url.pathname === '/echo-method') {
+        return new Response(JSON.stringify({ method: req.method }), {
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      return new Response('Not Found', { status: 404 })
+    },
+  })
+
+  baseURL = `http://localhost:${server.port}`
+})
+
+afterAll(() => {
+  server.stop()
+})
+
+describe('fetchWithTimeout', () => {
+  it('should successfully fetch a response', async () => {
+    const response = await fetchWithTimeout(`${baseURL}/json`)
+    expect(response.ok).toBe(true)
+    expect(response.status).toBe(200)
+  })
+
+  it('should parse JSON from response', async () => {
+    const response = await fetchWithTimeout(`${baseURL}/json`)
+    const data = (await response.json()) as { message: string; count: number }
+    expect(data.message).toBe('hello')
+    expect(data.count).toBe(42)
+  })
+
+  it('should use default timeout of 10000ms (not abort fast requests)', async () => {
+    const response = await fetchWithTimeout(`${baseURL}/json`)
+    expect(response.ok).toBe(true)
+  })
+
+  it('should abort when timeout is exceeded', async () => {
+    await expect(
+      fetchWithTimeout(`${baseURL}/slow`, { timeout: 100 })
+    ).rejects.toThrow()
+  })
+
+  it('should pass through fetch options like method', async () => {
+    const response = await fetchWithTimeout(`${baseURL}/echo-method`, {
+      method: 'POST',
+    })
+    const data = (await response.json()) as { method: string }
+    expect(data.method).toBe('POST')
+  })
+
+  it('should respect an external AbortSignal that fires after creation', async () => {
+    const controller = new AbortController()
+
+    const promise = fetchWithTimeout(`${baseURL}/slow`, {
+      signal: controller.signal,
+      timeout: 30000,
+    })
+
+    setTimeout(() => controller.abort(), 50)
+
+    await expect(promise).rejects.toThrow()
+  })
+
+  it('should return non-ok responses without throwing', async () => {
+    const response = await fetchWithTimeout(`${baseURL}/error-500`)
+    expect(response.ok).toBe(false)
+    expect(response.status).toBe(500)
+  })
+})
+
+describe('fetchJSON', () => {
+  it('should parse JSON response automatically', async () => {
+    const data = await fetchJSON<{ message: string; count: number }>(
+      `${baseURL}/json`
+    )
+    expect(data.message).toBe('hello')
+    expect(data.count).toBe(42)
+  })
+
+  it('should throw on non-ok HTTP status', async () => {
+    await expect(fetchJSON(`${baseURL}/error-500`)).rejects.toThrow(
+      'HTTP 500: Internal Server Error'
+    )
+  })
+
+  it('should throw on 404 status', async () => {
+    await expect(fetchJSON(`${baseURL}/error-404`)).rejects.toThrow(
+      'HTTP 404: Not Found'
+    )
+  })
+
+  it('should respect timeout option', async () => {
+    await expect(
+      fetchJSON(`${baseURL}/slow`, { timeout: 100 })
+    ).rejects.toThrow()
+  })
+
+  it('should pass through fetch options', async () => {
+    const data = await fetchJSON<{ method: string }>(`${baseURL}/echo-method`, {
+      method: 'POST',
+    })
+    expect(data.method).toBe('POST')
+  })
+})

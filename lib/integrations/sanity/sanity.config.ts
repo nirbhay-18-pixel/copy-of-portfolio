@@ -1,0 +1,72 @@
+import { visionTool } from '@sanity/vision'
+import { defineConfig } from 'sanity'
+import {
+  defineDocuments,
+  defineLocations,
+  presentationTool,
+} from 'sanity/presentation'
+import { structureTool } from 'sanity/structure'
+import { apiVersion, dataset, previewURL, projectId } from './env'
+import { schema } from './schemas'
+import { structure } from './structure'
+
+function resolveHref(documentType?: string, slug?: string): string | undefined {
+  switch (documentType) {
+    case 'page':
+      return slug === 'sanity' ? '/sanity' : `/sanity/${slug}`
+    case 'article':
+      return slug ? `/sanity/${slug}` : undefined
+    default:
+      console.warn('Invalid document type:', documentType)
+      return undefined
+  }
+}
+
+const locationOf = (documentType: 'page' | 'article', untitled: string) =>
+  defineLocations({
+    select: { title: 'title', slug: 'slug.current' },
+    resolve: (doc) => ({
+      locations: [
+        {
+          title: doc?.title || untitled,
+          href: resolveHref(documentType, doc?.slug)!,
+        },
+      ],
+    }),
+  })
+
+export default defineConfig({
+  basePath: '/studio',
+  projectId,
+  dataset,
+  schema,
+  plugins: [
+    presentationTool({
+      resolve: {
+        mainDocuments: defineDocuments([
+          {
+            route: '/sanity',
+            filter: `_type == "page" && slug.current == "sanity"`,
+          },
+          {
+            route: '/sanity/:slug',
+            filter: `_type == "article" && slug.current == $slug && defined(slug.current)`,
+          },
+        ]),
+        locations: {
+          page: locationOf('page', 'Untitled Page'),
+          article: locationOf('article', 'Untitled Article'),
+        },
+      },
+      previewUrl: {
+        origin: previewURL,
+        draftMode: {
+          enable: '/api/draft-mode/enable',
+          disable: '/api/draft-mode/disable',
+        },
+      },
+    }),
+    structureTool({ structure }),
+    visionTool({ defaultApiVersion: apiVersion }),
+  ],
+})

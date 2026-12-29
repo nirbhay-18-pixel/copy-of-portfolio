@@ -1,0 +1,8 @@
+.falls {
+  position: relative;
+  height: clamp(620px, 100svh, 1100px);
+}
+
+:global([data-pond="open"]) .falls {
+  height: 900svh;
+}

@@ -1,0 +1,129 @@
+.experience {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(80px, 9vw, 150px);
+  background: var(--color-paper);
+  color: var(--color-primary);
+}
+
+.inner {
+  width: var(--page-width);
+  margin-inline: auto;
+}
+
+.employer {
+  margin-top: clamp(64px, 7vw, 120px);
+}
+
+.company {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--color-primary);
+  font-family: var(--next-font-display);
+  font-size: clamp(40px, 5vw, 84px);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.note {
+  font-family: var(--next-font-body);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.role {
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(32px, 3.5vw, 56px);
+}
+
+.role + .role {
+  border-top: 1px solid rgb(10 10 8 / 0.25);
+}
+
+.head {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.title {
+  margin-bottom: 6px;
+  font-size: clamp(21px, 1.8vw, 28px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.points {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  max-width: 40em;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.points strong {
+  font-weight: 600;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (--hover) {
+  .link:hover,
+  .company a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (width >= 900px) {
+  .role {
+    grid-template-columns: 5fr 8fr;
+    gap: 64px;
+  }
+}
+
+.experience :focus-visible {
+  outline-color: var(--color-primary);
+}
+
+:global(html[data-climb="yes"]) .experience {
+  --ground: var(--color-paper);
+}
+
+:global(html[data-climb="yes"]) .inner,
+:global(html[data-climb="yes"]) .employer {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+:global(html[data-climb="yes"]) .company {
+  position: sticky;
+  top: calc(var(--bar-height) + var(--pinned) * 0.9 + 34px);
+  z-index: 1;
+  order: 1;
+  padding-top: 14px;
+  background: var(--ground);
+}
+
+:global(html[data-climb="yes"]) .link {
+  scroll-margin-top: 130px;
+}
+
+:global(html[data-climb="yes"]) .role + .role {
+  border-top: 0;
+  border-bottom: 1px solid rgb(10 10 8 / 0.25);
+}

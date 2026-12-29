@@ -1,0 +1,177 @@
+.header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--z-header);
+  transition: background-color 0.3s ease;
+}
+
+.header.isNavOpen {
+  z-index: calc(var(--z-overlay) + 10);
+}
+
+.header::before {
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgb(10 10 8 / 0.86) 45%, rgb(10 10 8 / 0));
+  content: "";
+  pointer-events: none;
+}
+
+.header.isScrolled::before {
+  content: none;
+}
+
+.header.isScrolled {
+  background-color: var(--color-primary);
+}
+
+.container {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  width: var(--page-width);
+  height: var(--bar-height);
+  margin: 0 auto;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.navDesktop {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  margin-left: -14px;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.hamburger {
+  --hamburger-gap: 6px;
+  --hamburger-line: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hamburger-gap);
+  width: 48px;
+  height: 48px;
+  margin-right: -12px;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.hamburgerLine {
+  display: block;
+  width: 22px;
+  height: var(--hamburger-line);
+  border-radius: 2px;
+  background-color: var(--color-secondary);
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.hamburger.isOpen .line1 {
+  transform: translateY(calc(var(--hamburger-gap) + var(--hamburger-line)))
+    rotate(45deg);
+}
+
+.hamburger.isOpen .line2 {
+  opacity: 0;
+}
+
+.hamburger.isOpen .line3 {
+  transform: translateY(
+      calc(-1 * (var(--hamburger-gap) + var(--hamburger-line)))
+    )
+    rotate(-45deg);
+}
+
+.navMobile {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background-color: var(--color-primary);
+  overscroll-behavior: contain;
+  animation: navFadeIn 0.25s ease both;
+}
+
+@keyframes navFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.navListMobile {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+
+.navLinkMobile {
+  display: inline-block;
+  padding: 10px 24px;
+  font-family: var(--next-font-display);
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+@media (--hover) {
+  .navLink:hover,
+  .navLinkMobile:hover {
+    color: var(--color-contrast);
+  }
+}
+
+@media (--desktop) {
+  .navDesktop {
+    display: block;
+  }
+
+  .hamburger,
+  .navMobile {
+    display: none;
+  }
+}
+
+@media (--reduced-motion) {
+  .navMobile {
+    animation: none;
+  }
+
+  .header,
+  .hamburgerLine {
+    transition: none;
+  }
+}

@@ -1,0 +1,19 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.layer[data-over="yes"] {
+  z-index: calc(var(--z-content) + 4);
+  mix-blend-mode: exclusion;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

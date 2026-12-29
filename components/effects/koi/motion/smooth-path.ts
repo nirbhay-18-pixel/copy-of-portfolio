@@ -1,0 +1,107 @@
+import {
+  clamp,
+  mix,
+  turnBetween,
+} from '@/components/effects/koi/shared/numbers'
+import { blend, type Vec } from '@/components/effects/koi/shared/vectors'
+
+const STEPS = 26
+
+export class SmoothPath {
+  private spots: Vec[] = []
+  private far: number[] = [0]
+
+  constructor(through: readonly Vec[]) {
+    for (let i = 0; i < through.length - 1; i++) {
+      const b = through[i]
+      const c = through[i + 1]
+      if (!(b && c)) continue
+      const a = through[i - 1] ?? mirror(b, c)
+      const d = through[i + 2] ?? mirror(c, b)
+      for (let step = 0; step < STEPS; step++) {
+        this.spots.push(centripetal(a, b, c, d, step / STEPS))
+      }
+    }
+    const last = through.at(-1)
+    if (last) this.spots.push(last)
+    this.measure()
+  }
+
+  shift(dx: number, dy: number) {
+    this.spots = this.spots.map(([x, y, z]): Vec => [x + dx, y + dy, z])
+  }
+
+  private measure() {
+    this.far = [0]
+    for (let i = 1; i < this.spots.length; i++) {
+      const from = this.spots[i - 1]
+      const to = this.spots[i]
+      if (!(from && to)) continue
+      this.far.push(
+        (this.far[i - 1] ?? 0) +
+          Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2])
+      )
+    }
+  }
+
+  get length() {
+    return this.far.at(-1) ?? 0
+  }
+
+  turnAt(distance: number, stretch: number): number {
+    const from = Math.min(distance, this.length - stretch)
+    const a = this.at(from)
+    const b = this.at(from + stretch / 2)
+    const c = this.at(from + stretch)
+    const first = Math.atan2(b[1] - a[1], b[0] - a[0])
+    const second = Math.atan2(c[1] - b[1], c[0] - b[0])
+    return Math.abs(turnBetween(first, second)) * 2
+  }
+
+  at(distance: number): Vec {
+    const { far, spots } = this
+    const want = clamp(distance, 0, this.length)
+    const i = this.lastBefore(want)
+    const from = spots[i]
+    if (!from) return [0, 0, 0]
+    const start = far[i] ?? 0
+    const gap = (far[i + 1] ?? start) - start || 1
+    return blend(from, spots[i + 1] ?? from, clamp((want - start) / gap))
+  }
+
+  private lastBefore(want: number): number {
+    let low = 0
+    let high = this.far.length - 1
+    while (high - low > 1) {
+      const half = (low + high) >> 1
+      if ((this.far[half] ?? 0) <= want) low = half
+      else high = half
+    }
+    return low
+  }
+}
+
+const mirror = (at: Vec, other: Vec): Vec => [
+  2 * at[0] - other[0],
+  2 * at[1] - other[1],
+  2 * at[2] - other[2],
+]
+
+const centripetalGap = (p: Vec, q: Vec) =>
+  Math.max(1e-3, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])) ** 0.5
+
+function centripetal(a: Vec, b: Vec, c: Vec, d: Vec, t: number): Vec {
+  const ta = 0
+  const tb = ta + centripetalGap(a, b)
+  const tc = tb + centripetalGap(b, c)
+  const td = tc + centripetalGap(c, d)
+  const now = mix(tb, tc, t)
+  const between = (p: Vec, q: Vec, from: number, to: number) =>
+    blend(p, q, (now - from) / (to - from))
+  const ab = between(a, b, ta, tb)
+  const bc = between(b, c, tb, tc)
+  const cd = between(c, d, tc, td)
+  const abc = between(ab, bc, ta, tc)
+  const bcd = between(bc, cd, tb, td)
+  return between(abc, bcd, tb, tc)
+}
